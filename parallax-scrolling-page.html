@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}</style>
+<title>The Long Way Down</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one continuous descent, 100 km to the ocean floor; layered scenes + fixed depth gauge */
+:root{color-scheme:dark;--ink:#f6f3ea;--night:#050716;--signal:#ffd166;--coral:#ff7a66;--abyss:#01040a;
+--display:"Bricolage Grotesque",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{background:var(--abyss);color:var(--ink);font:17px/1.6 var(--display);overflow-x:hidden}
+.scene{position:relative;height:135vh;min-height:760px;overflow:hidden;isolation:isolate}
+.l{position:absolute;left:-4%;right:-4%;pointer-events:none;will-change:transform}
+.full{top:-45vh;bottom:-45vh}
+.ground{bottom:0;height:var(--h,50vh)}
+.ridge{left:-4%;right:-4%}
+@media(max-width:600px){.ridge{left:-55%;right:-55%}}
+.ground svg{display:block;width:100%;height:100%}
+.ground::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:70vh;background:var(--c)}
+.copy{position:absolute;z-index:5;top:24%;left:0;right:0;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));pointer-events:none}
+.copy>div{max-width:1040px;margin:auto}
+.copy p{max-width:34ch;margin:14px 0 0;text-shadow:0 1px 12px #0009}
+.alt{font:500 13px var(--mono);letter-spacing:.14em;color:var(--signal);text-shadow:0 1px 8px #000b}
+h1,h2{margin:6px 0 0;font-weight:800;line-height:.95;letter-spacing:-.03em;text-wrap:balance;text-shadow:0 4px 30px #0007}
+h1{font-size:clamp(3.2rem,11vw,8.5rem);max-width:8ch}
+h2{font-size:clamp(2.4rem,7vw,5rem);max-width:12ch}
+.right>div{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+button{pointer-events:auto;font:500 14px var(--mono);color:var(--night);background:var(--signal);border:0;border-radius:99px;padding:13px 22px;margin-top:24px;cursor:pointer;transition:transform .2s}
+button:hover{transform:translateY(-3px)}button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.item{position:absolute;display:block}.item svg{display:block;width:100%;height:auto}
+.bob{animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{translate:0 -18px;rotate:2deg}}
+.swim{animation:swim var(--d,20s) linear infinite;animation-delay:var(--dl,0s)}
+@keyframes swim{from{translate:-25vw 0}to{translate:125vw 0}}
+
+#space{background:linear-gradient(#030411,#0a0f33 55%,#1d3a7a 85%,#4f8fd6)}
+.dot{position:absolute;border-radius:50%;background:var(--ink);animation:tw 4s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+.shoot{position:absolute;width:140px;height:2px;background:linear-gradient(90deg,transparent,#fff);rotate:28deg;pointer-events:none;animation:sh .9s ease-out forwards}
+@keyframes sh{from{translate:-120px -64px;opacity:1}to{translate:200px 106px;opacity:0}}
+#sky{background:linear-gradient(#4f8fd6,#8cc4ee 50%,#f6cfae 85%,#e9a58f)}
+#peaks{background:linear-gradient(#e9a58f,#f6c28f 35%,#d98a7e 65%,#6d5873)}
+#sea{background:linear-gradient(#12343b,#3b5875 14%,#c9788a 34%,#ffc187 52%,#0e6f86 52.2%,#0a5c78)}
+#reef{background:linear-gradient(#0a5c78,#07476a 45%,#042a4a 75%,#021426)}
+#deep{background:linear-gradient(#021426,#010811 40%,#01040a);cursor:crosshair;--x:70%;--y:60%}
+#floor{background:linear-gradient(#01040a,#04101c);height:110vh}
+.ray{position:absolute;top:0;width:9vw;height:100%;background:linear-gradient(transparent 22%,#bdf3ff2b 48%,transparent 85%);transform-origin:top;rotate:16deg;animation:ray 7s ease-in-out infinite alternate}
+@keyframes ray{to{rotate:9deg;opacity:.4}}
+.bubble{position:absolute;z-index:6;border:1.5px solid #cdf6ffaa;border-radius:50%;pointer-events:none;animation:rise 2.4s ease-in forwards}
+@keyframes rise{to{translate:var(--sx) -340px;opacity:0}}
+.kelp path{transform-origin:50% 100%;transform-box:fill-box;animation:kelp 5s ease-in-out infinite alternate}
+@keyframes kelp{from{rotate:-3deg}to{rotate:4deg}}
+#dark{-webkit-mask-image:linear-gradient(transparent,#000 24%);mask-image:linear-gradient(transparent,#000 24%);position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(circle 190px at var(--x) var(--y),transparent 0,#01040a55 45%,#01040af7 100%)}
+.glow{position:absolute;border-radius:50%;z-index:4;width:5px;height:5px;background:#7dffe0;box-shadow:0 0 12px 3px #7dffe088;animation:tw 3s ease-in-out infinite}
+#deep .copy{top:23%}
+#sky .copy,#peaks .copy{color:#101a40}#sky .copy *,#peaks .copy *{text-shadow:none!important;color:#101a40!important}
+#sky::after,#reef::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16vh;z-index:4;pointer-events:none;background:linear-gradient(transparent,var(--end))}
+#sky::before{content:"";position:absolute;left:0;right:0;top:0;height:16vh;z-index:4;pointer-events:none;background:linear-gradient(#4f8fd6,transparent)}
+#reef::before{content:"";position:absolute;left:0;right:0;top:0;height:24vh;z-index:4;pointer-events:none;background:linear-gradient(#0a5c78,transparent)}
+#sky{--end:#e9a58f}#reef{--end:#021426}
+#found{display:inline-block;margin-top:18px;font:500 13px var(--mono);border:1px solid #7dffe066;color:#7dffe0;border-radius:99px;padding:7px 14px}
+.creature{transition:filter .4s}.creature.seen{z-index:5;filter:drop-shadow(0 0 14px #7dffe0)}
+
+#gauge{position:fixed;z-index:20;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));font-family:var(--mono);background:#050716cc;border:1px solid #ffffff26;border-radius:14px;padding:10px 14px;width:178px;backdrop-filter:blur(8px)}
+#gauge small{display:block;font-size:10px;letter-spacing:.14em;color:#b9bfd6}
+#read{font-size:21px;font-variant-numeric:tabular-nums;color:var(--signal)}
+#bar{height:3px;background:#ffffff22;margin-top:6px}#bar i{display:block;height:100%;background:var(--signal);transform-origin:left;transform:scaleX(0)}
+@media(max-width:600px){#gauge{width:146px;padding:8px 11px}#read{font-size:17px}body{font-size:15px}.copy{top:15%}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}.swim{translate:none}}
+</style>
+</head>
+<body>
+
+<main>
+<section class="scene" id="space" data-alt="100000" aria-label="Edge of space">
+  <div class="l full stars" data-speed=".75" data-n="130" data-s="1.6"></div>
+  <div class="l full stars" data-speed=".5" data-n="60" data-s="2.6"></div>
+  <div class="l full stars" data-speed=".2" data-n="18" data-s="4"></div>
+  <div class="l" data-speed=".35" style="top:12%;height:200px"><span class="item bob" style="right:12%;width:clamp(80px,13vw,170px)"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#d8d4e8"/><circle cx="38" cy="38" r="9" fill="#b3adc9"/><circle cx="63" cy="60" r="13" fill="#b3adc9"/><circle cx="35" cy="68" r="5" fill="#b3adc9"/></svg></span></div>
+  <div class="l ground" data-speed=".28" style="--h:24vh;--c:#4f8fd6"><svg viewBox="0 0 1000 200" preserveAspectRatio="none"><path d="M0 130Q500 -20 1000 130V200H0Z" fill="#2c63ad"/><path d="M0 170Q500 40 1000 170V200H0Z" fill="#4f8fd6"/></svg></div>
+  <div class="copy" data-copy><div><span class="alt">100 KM · THE KÁRMÁN LINE</span><h1>The long way down</h1><p>Scroll from the edge of space to the deepest point in the ocean. Click anywhere up here for a shooting star.</p><button id="go">Start falling ↓</button></div></div>
+</section>
+
+<section class="scene" id="sky" data-alt="10000" aria-label="Cloud layer">
+  <div class="l full clouds" data-speed=".5" data-n="7" data-w="180" data-o=".5"></div>
+  <div class="l full clouds" data-speed=".2" data-n="5" data-w="300" data-o=".75"></div>
+  <div class="copy right" data-copy><div><span class="alt" style="color:#08143a;text-shadow:none">10 KM · CRUISING ALTITUDE</span><h2>Head in the clouds</h2><p>Airliners live around here. Three layers of cloud pass you at three speeds.</p></div></div>
+  <div class="l full" data-speed="-.25" style="z-index:3"><span class="item bob" style="left:14%;top:64%;width:clamp(70px,11vw,140px)"><svg viewBox="0 0 100 140"><path d="M50 4C14 4 4 36 14 58C23 77 40 86 42 98H58C60 86 77 77 86 58C96 36 86 4 50 4Z" fill="#ff7a66"/><path d="M50 4C34 16 30 62 42 98H58C70 62 66 16 50 4Z" fill="#ffd166"/><path d="M43 98L44 115M57 98L56 115" stroke="#4a2f2a" stroke-width="2"/><rect x="39" y="114" width="22" height="18" rx="4" fill="#7a4b36"/></svg></span></div>
+  <div class="l full clouds" data-speed="-.45" data-n="4" data-w="430" data-o=".9" style="z-index:2"></div>
+</section>
+
+<section class="scene" id="peaks" data-alt="3000" aria-label="Mountains">
+  <div class="l full" data-speed=".7"><span class="item" style="left:62%;top:42%;width:clamp(120px,20vw,280px)"><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="#fff0c9"/></svg></span></div>
+  <div class="l ground ridge" data-speed=".42" data-seed="3" data-rough="120" style="--h:62vh;--c:#b9788a"></div>
+  <div class="l ground ridge" data-speed=".27" data-seed="11" data-rough="110" style="--h:50vh;--c:#7f5a79"></div>
+  <div class="l ground ridge" data-speed=".13" data-seed="23" data-rough="90" style="--h:36vh;--c:#46415f"></div>
+  <div class="l full birds" data-speed="-.2" style="z-index:2"></div>
+  <div class="l ground ridge" data-speed="-.03" data-seed="41" data-rough="60" data-trees="1" style="--h:23vh;--c:#12343b;z-index:3"></div>
+  <div class="copy" data-copy><div><span class="alt" style="color:#2b1633;text-shadow:none">3,000 M · THE HIGH RIDGES</span><h2>Mind the peaks</h2><p>Far ridges crawl while the pine line rushes past. That gap is what your eye reads as distance.</p></div></div>
+</section>
+
+<section class="scene" id="sea" data-alt="0" aria-label="Sea level">
+  <div style="position:absolute;left:0;right:0;top:0;height:52.1%;overflow:hidden"><div class="l" data-speed=".16" style="top:0;bottom:0"><span class="item" style="left:18%;bottom:0;width:clamp(100px,15vw,210px)"><svg viewBox="0 0 10 5"><path d="M0 5A5 5 0 0 1 10 5Z" fill="#ffe3a8"/></svg></span></div></div>
+  <div class="l ground wave" data-speed=".2" data-amp="12" style="--h:47vh;--c:#0f7d91"></div>
+  <div class="l" data-speed=".08" style="top:0;bottom:0;z-index:1"><span class="item bob" style="right:16%;top:57%;width:clamp(90px,14vw,190px)"><svg viewBox="0 0 120 100"><path d="M60 6V70H20Z" fill="#fff4e2"/><path d="M66 20L98 70H66Z" fill="#ff7a66"/><path d="M61 4h4v70h-4z" fill="#3a2630"/><path d="M8 74H112L94 94H30Z" fill="#3a2630"/></svg></span></div>
+  <div class="l ground wave" data-speed=".06" data-amp="18" style="--h:35vh;--c:#0c6b84;z-index:2"></div>
+  <div class="l ground wave" data-speed="-.04" data-amp="24" style="--h:20vh;--c:#0a5c78;z-index:3"></div>
+  <div class="copy right" data-copy><div><span class="alt">0 M · SEA LEVEL</span><h2>Take a breath</h2><p>Last air for a while. Below this line, click or tap to blow bubbles.</p></div></div>
+</section>
+
+<section class="scene water" id="reef" data-alt="-30" aria-label="Reef">
+  <div class="l full rays" data-speed=".6"></div>
+  <div class="l full fish" data-speed=".35" data-n="14" data-w="26" data-c="#7fc4d6" style="opacity:.55"></div>
+  <div class="l ground kelp" data-speed=".2" data-n="22" style="--h:58vh;--c:#05304a;opacity:.8"></div>
+  <div class="l full fish" data-speed="-.12" data-n="7" data-w="58" data-c="#ffd166"></div>
+  <div class="l full fish" data-speed="-.4" data-n="3" data-w="120" data-c="#ff7a66" style="z-index:3"></div>
+  <div class="l ground kelp" data-speed="-.04" data-n="14" style="--h:34vh;--c:#021426;z-index:2"></div>
+  <div class="copy" data-copy><div><span class="alt">−30 M · THE REEF</span><h2>Busy neighbourhood</h2><p>Red light is mostly gone at this depth, though these fish kept their colour for you.</p></div></div>
+</section>
+
+<section class="scene water" id="deep" data-alt="-4000" aria-label="Deep sea, search with your torch">
+  <div class="l full motes" data-speed=".45"></div>
+  <div id="creatures"></div>
+  <div id="dark"></div>
+  <div class="copy" data-copy><div><span class="alt">−4,000 M · NO SUNLIGHT</span><h2>Bring a torch</h2><p>Move your mouse, or tap, to shine it around. Five animals are hiding down here.</p><span id="found" aria-live="polite">0 of 5 found</span></div></div>
+</section>
+
+<section class="scene water" id="floor" data-alt="-10935" aria-label="Challenger Deep">
+  <div class="l full motes" data-speed=".55"></div>
+  <div class="l ground ridge" data-speed=".22" data-seed="57" data-rough="80" style="--h:40vh;--c:#0b2031"></div>
+  <div class="l ground ridge" data-speed=".08" data-seed="71" data-rough="55" style="--h:25vh;--c:#102a3a"></div>
+  <div class="l ground ridge" data-speed="0" data-seed="89" data-rough="30" style="--h:13vh;--c:#1b3440"></div>
+  <div class="copy" data-copy><div><span class="alt">≈ −10,935 M · CHALLENGER DEEP</span><h2>Rock bottom</h2><p>You fell about 111 km. The only way left is up.</p><button id="up">Float back to space ↑</button></div></div>
+</section>
+</main>
+
+<aside id="gauge"><small id="lab">ALTITUDE</small><span id="read">100,000 m</span><div id="bar"><i></i></div></aside>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=7;const rnd=(a=0,b=1)=>a+(seed=(seed*16807)%2147483647)/2147483647*(b-a);
+const add=(p,cls,css,html='')=>{const e=document.createElement('span');e.className=cls;e.style.cssText=css;e.innerHTML=html;p.appendChild(e);return e};
+
+$$('.stars').forEach(l=>{for(let i=0;i<+l.dataset.n;i++){const s=rnd(.5,+l.dataset.s);add(l,'dot',`left:${rnd(0,100)}%;top:${rnd(0,100)}%;width:${s}px;height:${s}px;animation-delay:-${rnd(0,4)}s`)}});
+const cloud='<svg viewBox="0 0 200 80"><path d="M25 75C-5 75 0 40 32 43C32 18 68 10 82 31C95-6 152 4 150 38C172 28 200 42 192 62C190 72 180 75 168 75Z" fill="#fff"/></svg>';
+$$('.clouds').forEach(l=>{const n=+l.dataset.n;for(let i=0;i<n;i++)add(l,'item',`left:${(i*61+rnd(0,25))%100-8}%;top:${i/n*90+rnd(0,8)}%;width:min(${l.dataset.w*rnd(.7,1.2)}px,70vw);opacity:${l.dataset.o}`,cloud)});
+$$('.ridge').forEach(l=>{const r=+l.dataset.rough;seed=+l.dataset.seed*977;let pts=[];for(let x=0;x<=1000;x+=50)pts.push([x,rnd(20,20+r)+((x/50)%2?35:0)]);
+ let d='M0 300'+pts.map(p=>`L${p[0]} ${p[1].toFixed(0)}`).join('')+'L1000 300Z',trees='';
+ if(l.dataset.trees)for(let x=5;x<1000;x+=rnd(10,24)){const i=Math.min(19,x/50|0),a=pts[i],b=pts[i+1],y=a[1]+(b[1]-a[1])*(x-a[0])/50+6,h=rnd(30,75);trees+=`M${x-9} ${y}L${x} ${y-h}L${x+9} ${y}Z`}
+ l.innerHTML=`<svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="${d}${trees}" fill="${l.style.getPropertyValue('--c')}"/></svg>`});
+$$('.wave').forEach(l=>{const a=+l.dataset.amp;let d='M0 40';for(let i=0;i<8;i++)d+=`q62.5 ${i%2?a:-a} 125 0`;l.innerHTML=`<svg viewBox="0 0 1000 300" preserveAspectRatio="none"><path d="${d}V300H0Z" fill="${l.style.getPropertyValue('--c')}"/></svg>`});
+const bird='<svg viewBox="0 0 40 16"><path d="M2 12Q11 0 20 11Q29 0 38 12" fill="none" stroke="#2b1633" stroke-width="3" stroke-linecap="round"/></svg>';
+$$('.birds').forEach(l=>{for(let i=0;i<7;i++)add(l,'item swim',`left:0;top:${rnd(52,70)}%;width:${rnd(18,42)}px;--d:${rnd(18,32)}s;--dl:-${rnd(0,30)}s`,bird)});
+$$('.rays').forEach(l=>{for(let i=0;i<6;i++)add(l,'ray',`left:${i*18+rnd(0,8)}%;animation-delay:-${rnd(0,7)}s`)});
+$$('.fish').forEach(l=>{const d=l.dataset;for(let i=0;i<+d.n;i++){const w=d.w*rnd(.7,1.2);add(l,'item swim',`left:0;top:${rnd(38,72)}%;width:${w}px;--d:${rnd(14,30)}s;--dl:-${rnd(0,30)}s`,`<svg viewBox="0 0 60 30"><path d="M16 15C28-2 50 2 59 15C50 28 28 32 16 15L1 4V26Z" fill="${d.c}"/><circle cx="47" cy="12" r="2.5" fill="#021426"/></svg>`)}});
+$$('.kelp').forEach(l=>{let p='';const n=+l.dataset.n,c=l.style.getPropertyValue('--c');for(let i=0;i<n;i++){const x=i*1000/n+rnd(0,35),h=rnd(90,285),w=rnd(7,15);p+=`<path style="animation-delay:-${rnd(0,5).toFixed(1)}s" d="M${x} 300C${x-40} ${300-h*.35} ${x+40} ${300-h*.65} ${x} ${300-h}C${x+60} ${300-h*.6} ${x-10} ${300-h*.3} ${x+w*2} 300Z" fill="${c}"/>`}l.innerHTML=`<svg viewBox="0 0 1000 300" preserveAspectRatio="none">${p}<path d="M0 285Q250 270 500 288T1000 280V300H0Z" fill="${c}"/></svg>`});
+$$('.motes').forEach(l=>{for(let i=0;i<70;i++){const s=rnd(1,3.5);add(l,'dot',`left:${rnd(0,100)}%;top:${rnd(0,100)}%;width:${s}px;height:${s}px;opacity:.35;animation-delay:-${rnd(0,4)}s`)}});
+
+/* deep sea creatures */
+const art=[
+ ['anglerfish',140,'<path d="M20 55C20 20 90 18 105 52L135 35V85L105 68C92 100 25 96 20 62L45 60Z" fill="#6b4a72"/><path d="M52 29Q40-2 16 20" stroke="#6b4a72" stroke-width="3" fill="none"/><circle cx="16" cy="22" r="6" fill="#d9fff4"/><circle cx="48" cy="45" r="6" fill="#ffd166"/><path d="M22 57l6 8 4-8 5 9 5-8" stroke="#fff" stroke-width="2" fill="none"/>'],
+ ['jellyfish',90,'<path d="M20 55C20 0 120 0 120 55Q95 45 70 56T20 55Z" fill="#ff8fc0"/><path d="M35 58q-12 20 2 45M58 60q12 22-2 48M82 60q-12 22 2 48M105 58q12 20-2 45" stroke="#ff8fc0" stroke-width="3" fill="none"/>'],
+ ['squid',120,'<path d="M8 55L50 28Q105 28 100 55Q105 82 50 82Z" fill="#e8705f"/><path d="M98 42q25-8 40 8M100 55q22 10 40 0M98 68q25 8 40-8" stroke="#e8705f" stroke-width="5" fill="none"/><circle cx="84" cy="50" r="8" fill="#fff"/><circle cx="86" cy="50" r="4" fill="#111"/>'],
+ ['octopus',100,'<circle cx="70" cy="44" r="32" fill="#f2a65a"/><path d="M45 65q-5 30-28 32M60 73q0 28-15 38M80 73q0 28 15 38M95 65q5 30 28 32" stroke="#f2a65a" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="58" cy="45" r="5" fill="#222"/><circle cx="82" cy="45" r="5" fill="#222"/>'],
+ ['gulper eel',170,'<path d="M10 35L55 50Q85 25 100 60T138 80Q105 88 90 66Q75 50 55 68L10 82Q35 58 10 35Z" fill="#5d8f9c"/><circle cx="56" cy="50" r="4" fill="#fff"/>']];
+const spots=[[12,48],[68,43],[38,62],[78,76],[10,82]];
+const beasts=art.map((a,i)=>add($('#creatures'),'item creature bob',`left:${spots[i][0]}%;top:${spots[i][1]}%;width:clamp(70px,${a[1]/10}vw,${a[1]*1.4}px);animation-delay:-${i}s`,`<svg viewBox="0 0 140 112" role="img" aria-label="${a[0]}">${a[2]}</svg>`));
+for(let i=0;i<14;i++)add($('#deep'),'glow',`left:${rnd(3,97)}%;top:${rnd(38,97)}%;animation-delay:-${rnd(0,3)}s`);
+
+const deep=$('#deep'),seen=new Set();let torch=null;
+const aim=e=>{const r=deep.getBoundingClientRect();torch=[e.clientX,e.clientY];light(r)};
+function light(r){if(!torch)return;const x=torch[0]-r.left,y=torch[1]-r.top;deep.style.setProperty('--x',x+'px');deep.style.setProperty('--y',y+'px');
+ beasts.forEach((b,i)=>{const q=b.getBoundingClientRect();if(!seen.has(i)&&Math.hypot(q.left+q.width/2-torch[0],q.top+q.height/2-torch[1])<110){seen.add(i);b.classList.add('seen');$('#found').textContent=seen.size<5?`${seen.size} of 5 found · ${art[i][0]}`:'All 5 found. Nice eyes.'}})}
+deep.addEventListener('pointermove',aim);deep.addEventListener('pointerdown',aim);
+
+addEventListener('click',e=>{if(still||e.target.closest('button'))return;
+ const sp=e.target.closest('#space');
+ if(sp){const r=sp.getBoundingClientRect(),s=add(sp,'shoot',`left:${e.clientX-r.left}px;top:${e.clientY-r.top}px`);setTimeout(()=>s.remove(),900)}
+ const w=e.target.closest('.water');
+ if(w){const r=w.getBoundingClientRect();for(let i=0;i<9;i++){const z=rnd(6,22),b=add(w,'bubble',`left:${e.clientX-r.left+rnd(-25,25)}px;top:${e.clientY-r.top+rnd(-10,25)}px;width:${z}px;height:${z}px;--sx:${rnd(-60,60)}px;animation-delay:${i*60}ms`);setTimeout(()=>b.remove(),3100)}}});
+const jump=y=>scrollTo({top:y,behavior:still?'auto':'smooth'});
+$('#go').onclick=()=>jump($('#sky').offsetTop);$('#up').onclick=()=>jump(0);
+
+/* parallax engine: eased scroll + pointer drift, transforms only */
+const scenes=$$('.scene').map(el=>({el,alt:+el.dataset.alt,layers:[...el.querySelectorAll('[data-speed]')].map(n=>({n,s:+n.dataset.speed})),copy:el.querySelector('[data-copy]')}));
+let y=scrollY,mx=0,tx=0,last='';
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse')tx=e.clientX/innerWidth-.5},{passive:true});
+function measure(){scenes.forEach(s=>{s.top=s.el.offsetTop;s.h=s.el.offsetHeight})}
+function frame(){
+ y+=(scrollY-y)*(still?1:.12);if(Math.abs(scrollY-y)<.3)y=scrollY;mx+=(tx-mx)*.06;
+ const vh=innerHeight,lag=y-scrollY;
+ scenes.forEach((s,i)=>{if(s.top>scrollY+vh*1.3||s.top+s.h<scrollY-vh*.3)return;if(still)return;
+  let off=y+vh/2-(s.top+s.h/2);if(i===0)off=y;if(i===scenes.length-1)off=Math.min(0,y+vh-(s.top+s.h));
+  s.layers.forEach(l=>l.n.style.transform=`translate3d(${(-mx*(1-l.s)*26).toFixed(1)}px,${(off*l.s).toFixed(1)}px,0)`);
+  const c=i===0?y*.3:i===scenes.length-1?off*.1:off*-.08;s.copy.style.transform=`translate3d(0,${c.toFixed(1)}px,0)`});
+ const max=document.documentElement.scrollHeight-vh,p=max>0?Math.min(1,Math.max(0,scrollY/max)):0;
+ const pts=scenes.map((s,i)=>[i===0?0:i===scenes.length-1?max:s.top+s.h/2-vh/2,s.alt]);
+ let a=pts[0][1];for(let i=0;i<pts.length-1;i++)if(scrollY>=pts[i][0]){const t=Math.min(1,(scrollY-pts[i][0])/(pts[i+1][0]-pts[i][0]));a=pts[i][1]+(pts[i+1][1]-pts[i][1])*t}
+ const txt=(Math.round(a)<0?'−':'')+Math.abs(Math.round(a)).toLocaleString('en-US')+' m';
+ if(txt!==last){last=txt;$('#read').textContent=txt;$('#lab').textContent=Math.round(a)<0?'DEPTH':'ALTITUDE'}
+ $('#bar i').style.transform=`scaleX(${p})`;
+ const r=deep.getBoundingClientRect();if(r.top<vh&&r.bottom>0)light(r);
+ requestAnimationFrame(frame)}
+addEventListener('resize',measure);addEventListener('load',measure);measure();frame();
+})();
+</script>
+</body>
+</html>
